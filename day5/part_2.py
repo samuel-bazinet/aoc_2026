@@ -1,9 +1,6 @@
-import itertools
-import functools
-
 import sys
 
-# Increase the limit (e.g., to 10,000)
+# Increase the limit (ye it's that much)
 sys.setrecursionlimit(10000)
 
 def b_append(num: int):
@@ -69,7 +66,6 @@ with open('input.txt', 'r') as file:
 
 result = set()
 
-@functools.cache
 def build_tree(button, val: int) -> int:
     global result
     global buttons
