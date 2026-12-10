@@ -119,19 +119,59 @@ TILES = [check_br, check_bl, check_tr, check_tl, check_lr, check_tb]
 def cost(char: str, x: int, y: int) -> int:
     return COSTS[char]*(1+(1000*x)+y)
 
-def find_tile(grid: list[list[str]], x: int, y: int) -> bool:
-    top = y != 0 and grid[y-1] in [BR, BL, TB, BROKEN]
-    bottom = y+1 < len(grid) and grid[y+1] in [TL, TR, TB, BROKEN]
-    left = x != 0 and grid[x-1] in [BR, TR, LR, BROKEN]
-    right = x+1 < len(grid[0]) and grid[x+1] in [BL, TL, LR, BROKEN]
+def fill_tile(grid: list[list[str]], x: int, y: int) -> bool:
+    top = y != 0 and grid[y-1][x] in [BR, BL, TB, BROKEN]
+    top_s = y != 0 and grid[y-1][x] in [BR, BL, TB]
+    bottom = y+1 < len(grid) and grid[y+1][x] in [TL, TR, TB, BROKEN]
+    bottom_s = y+1 < len(grid) and grid[y+1][x] in [TL, TR, TB]
+    left = x != 0 and grid[y][x-1] in [BR, TR, LR, BROKEN]
+    left_s = x != 0 and grid[y][x-1] in [BR, TR, LR]
+    right = x+1 < len(grid[0]) and grid[y][x+1] in [BL, TL, LR, BROKEN]
+    right_s = x+1 < len(grid[0]) and grid[y][x+1] in [BL, TL, LR]
     
     if int(top) + int(bottom) + int(left) + int(right) == 2:
-        pass
-        # check every pair
+        # Trivial cases
+        if top and bottom:
+            grid[y][x] = TB
+            return True
+        elif top and left:
+            grid[y][x] = TL
+            return True
+        elif top and right:
+            grid[y][x] = TR
+            return True
+        elif bottom and left:
+            grid[y][x] = BL
+            return True
+        elif bottom and right:
+            grid[y][x] = BR
+            return True
+        elif left and right:
+            grid[y][x] = LR
+            return True
+    elif int(top_s) + int(bottom_s) + int(left_s) + int(right_s) == 2:
+        if top_s and bottom_s:
+            grid[y][x] = TB
+            return True
+        elif top_s and left_s:
+            grid[y][x] = TL
+            return True
+        elif top_s and right_s:
+            grid[y][x] = TR
+            return True
+        elif bottom_s and left_s:
+            grid[y][x] = BL
+            return True
+        elif bottom_s and right_s:
+            grid[y][x] = BR
+            return True
+        elif left_s and right_s:
+            grid[y][x] = LR
+            return True
     else:
         return False
 
-with open('practice.txt', 'r') as file:
+with open('input.txt', 'r') as file:
     lines = file.readlines()
     lines = [list(line.strip()) for line in lines]
     modified = True
@@ -140,14 +180,8 @@ with open('practice.txt', 'r') as file:
         for y, line in enumerate(lines):
             for x, c in enumerate(line):
                 if c == '.':
-                    for tile in TILES:
-                        if tile(lines, x, y):
-                            modified = True
-                            break
-
-    
-    for line in lines:
-        print(''.join(line))
+                    if fill_tile(lines, x, y):
+                        modified = True
     
     for y, line in enumerate(lines):
         for x, c in enumerate(line):
